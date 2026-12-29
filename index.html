@@ -32,10 +32,28 @@ iframe{display:block;width:100%;height:100%;border:0;position:relative;z-index:1
 button{font:inherit;cursor:pointer}
 .go{display:block;box-sizing:border-box;width:100%;border:0;border-radius:30px;background:#b5606a;color:#fff;font-size:18px;font-weight:600;padding:15px 10px;margin-top:16px;text-decoration:none}
 .no{border:0;background:none;color:#6b635c;text-decoration:underline;padding:12px 20px;margin-top:6px}
-#wait{color:#6b635c;font-size:14px;margin-top:14px}
-#ar{position:fixed;bottom:4px;z-index:6;font-size:40px;line-height:1;color:#fff;animation:b 1s infinite alternate ease-in-out;pointer-events:none}
-@keyframes b{to{transform:translateY(-10px)}}
-@media (prefers-reduced-motion:reduce){#ar{animation:none}}
+#c.g{padding:16px 14px 10px;position:relative}
+#c.g h1{margin:4px 34px 0;font-size:20px}
+#c .merit{font-size:min(17px,4.4vw);font-feature-settings:"palt";font-weight:600;color:#b5606a;margin:4px 0 0}
+#c .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:#6b635c}
+.tb{display:flex;gap:8px;margin-top:12px}
+.tb button{flex:1;border:1.5px solid #d9cfc2;background:#fff;color:#6b635c;border-radius:14px;padding:7px 4px;font-size:18px;font-weight:600;line-height:1.35}
+.tb small{display:block;font-size:13px;font-weight:400}
+.tb .on{background:#b5606a;border-color:#b5606a;color:#fff}
+#c.g ol{margin-top:10px}
+#c.g li{display:block;padding:9px 10px}
+#c.g .st{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;line-height:1.5}
+#c.g .st svg{width:22px;height:22px;vertical-align:-4px}
+.pic{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;box-sizing:border-box;margin-top:7px;padding:0 10px;background:#fff;border:1px solid #ddd5ca;border-radius:10px;font-size:14px;color:#a39b92}
+.pic .url{flex:1;height:24px;border-radius:12px;background:#eeeae4}
+.hit{display:inline-flex;align-items:center;gap:5px;border:2.5px solid #b5606a;border-radius:10px;background:#fdf1f0;color:#3d3632;font-weight:600;padding:3px 9px;line-height:24px}
+.pic .row{flex:1;justify-content:space-between}
+#c.g{max-height:94vh}
+#c.g .st{font-feature-settings:"palt"}
+.pic .bk{width:15px;height:15px;border:1.5px solid #c9c1b7;border-radius:4px}
+#c .ft{font-size:14px;color:#6b635c;text-align:left;margin-top:8px;line-height:1.6}
+#c .ln{background:#fdf1f0;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:16px}
+#c .ln .go{margin-top:8px}
 </style>
 </head>
 <body>
@@ -43,56 +61,65 @@ button{font:inherit;cursor:pointer}
 <div id="w" role="status"><p>読み込んでいます…</p><p id="l" hidden>なかなか出ないときは<br><a href="https://script.google.com/macros/s/AKfycbwtej7BlWaqkcOio2RoXhvlQTndJNkrezRZX0v20oxHAMVstDhnTUkfofn4FginlQ/exec">こちらから開いてください</a></p></div>
 <iframe id="f" title="WORLD COSME NEWS" src="https://script.google.com/macros/s/AKfycbwtej7BlWaqkcOio2RoXhvlQTndJNkrezRZX0v20oxHAMVstDhnTUkfofn4FginlQ/exec?embed=1" allow="clipboard-write"></iframe>
 <div id="s" role="dialog" aria-modal="true" aria-labelledby="h" hidden><div id="c"></div></div>
-<div id="ar" aria-hidden="true" hidden>↓</div>
 <script>
 var $=function(i){return document.getElementById(i)},w=$('w'),t=setTimeout(function(){$('l').hidden=false;w.style.zIndex=2},30000);
 var U=navigator.userAgent,IPAD=/iPad/.test(U)||(/Macintosh/.test(U)&&navigator.maxTouchPoints>1),IOS=/iPhone|iPod/.test(U)||IPAD,AND=/Android/.test(U),INAPP=/ Line\//i.test(U);
 var APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 var VER=+((U.match(/Version\/(\d+)/)||[])[1]||0),SAFARI=IOS&&VER>0&&!/CriOS|FxiOS|EdgiOS/.test(U);
-var ev=null,mode='',wt=0;
+var ev=null,mode='',tab=AND?'a':'i';
 
 // 本番のページからの合図。'wcn-ready'＝出せた ／ 'wcn-add'＝「ホーム画面に追加する」が押された
 addEventListener('message',function(e){
   if(!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin))return;
   if(e.data==='wcn-ready'){clearTimeout(t);w.style.display='none';try{e.source.postMessage(APP?'wcn-gate-app':'wcn-gate',e.origin)}catch(x){}}
-  if(e.data==='wcn-add')APP?done():ask();
+  if(e.data==='wcn-add')APP?done():guide();
 });
 
 // Android・PCのChrome：「入れる準備ができた」の知らせ。ボタンが押されるまで取っておく
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(mode==='steps')steps()});
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(mode==='guide'&&tab==='a')guide()});
 addEventListener('appinstalled',function(){ev=null;done()});
 
 function later(){try{localStorage.setItem('wcn_later',String(Date.now()))}catch(e){}close_()}
-function close_(){mode='';clearTimeout(wt);$('s').hidden=true;$('ar').hidden=true}
-function show(m,h){mode=m;$('c').innerHTML=h;$('s').hidden=false;$('ar').hidden=true}
+function close_(){mode='';$('s').hidden=true}
+function show(m,h){mode=m;$('c').className=m==='guide'?'g':'';$('c').innerHTML=h;$('s').hidden=false}
+$('s').addEventListener('click',function(e){if(e.target===this&&mode==='guide')later()}); // 案内の外を押しても閉じる
 var ICON='<img src="icon-192.png" alt="">';
 var SHARE='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="共有"><path d="M8 9H5.5v11.5h13V9H16M12 14.5V3M8.5 6.2 12 2.8l3.5 3.4"/></svg>';
 var PLUS='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d3632" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-function li(a){return '<ol>'+a.map(function(x,i){return '<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>'}).join('')+'</ol>'}
+var DOTS='<svg width="24" height="24" viewBox="0 0 24 24" fill="#3d3632" aria-label="点が3つのマーク"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function hit(x,c){return '<span class="hit '+(c||'')+'">'+x+'</span>'}
+function pic(x){return '<div class="pic" aria-hidden="true">'+x+'</div>'}
+function li(a){return '<ol>'+a.map(function(x,i){return '<li><div class="st"><b class="n">'+(i+1)+'</b><span>'+x[0]+'</span></div>'+pic(x[1])+'</li>'}).join('')+'</ol>'}
 
 function ask(){show('ask',ICON+'<h1 id="h">コスメNEWSを<br>ホーム画面に置きますか？</h1><p>次から、アイコンを押すだけで開けます。</p><button class="go" onclick="add()">ホーム画面に追加する</button><button class="no" onclick="later()">あとで</button>')}
 
 function add(){
   if(ev){var e=ev;ev=null;close_();e.prompt();e.userChoice.then(function(r){if(r.outcome!=='accepted')later()});return}
   if(INAPP){location.href=location.pathname+'?openExternalBrowser=1&add=1';return}
-  steps(true);
+  guide();
 }
 
-function steps(first){
-  if(ev){show('steps',ICON+'<h1 id="h">準備ができました</h1><p>下のボタンを押して、次の画面で「インストール」を押してください。</p><button class="go" onclick="add()">ホーム画面に追加する</button><button class="no" onclick="later()">あとで</button>');return}
-  var a,note='';
-  if(IOS){
-    var s2='「ホーム画面に追加」'+PLUS+' を押す<br><small>見えないときは、下へ動かすか「もっと見る」を押す</small>',s3='右上の「追加」を押す';
-    if(SAFARI&&!IPAD&&VER>=26)a=['右下の「…」を押し、「共有」'+SHARE+' を押す<br><small>'+SHARE+' が見えているときは、それを押す</small>',s2,s3];
-    else a=[(SAFARI&&!IPAD?'画面の下の ':'画面の右上の ')+SHARE+' を押す',s2,s3];
-    note='<p>iPhoneでは、次の3つを押すと入ります。</p>'.replace('iPhone',IPAD?'iPad':'iPhone');
+// 12/29 案内はこの1画面だけ。上のボタンで iPhone と Android を切り替える。見ているスマホに合うほうを先に出す
+function guide(k){
+  if(k)tab=k;
+  var ip=tab==='i',mine=ip?IOS:AND,a,ft,top='',URLB='<span class="url"></span>';
+  if(ip){
+    var s1=mine&&SAFARI&&!IPAD&&VER>=26?['右下の「…」→「共有」を押す','<span>‹</span>'+URLB+hit('…')+'<span>→</span>'+hit(SHARE+'共有')]
+      :mine&&(IPAD||(!SAFARI&&!INAPP))?['右上の共有ボタン'+SHARE+'を押す',URLB+hit(SHARE)]
+      :['下の共有ボタン'+SHARE+'を押す','<span>‹</span><span>›</span>'+hit(SHARE)+'<i class="bk"></i><i class="bk"></i>'];
+    a=[s1,['「ホーム画面に追加」を押す',hit('ホーム画面に追加'+PLUS,'row')],['右上の「追加」を押す','<span>キャンセル</span>'+hit('追加')]];
+    ft=(/→/.test(s1[0])?SHARE+' が見えているときは、それを押すだけです。':'1が見つからないときは、「…」を先に押してください。')+'<br>2が見つからないときは、「もっと見る」を押してください。';
   }else{
-    a=['右上の「⋮」を押す','「ホーム画面に追加」を押す<br><small>「アプリをインストール」と出ることもあります</small>','「インストール」（または「追加」）を押す'];
-    if(first&&AND)note='<p id="wait">ボタン1つで入れる準備をしています（30秒ほど）…<br>すぐ入れたいときは、下のとおりに押してください。</p>';
+    a=[['右上の'+DOTS+'メニューを押す',URLB+hit(DOTS)],['「ホーム画面に追加」を押す',hit('ホーム画面に追加'+PLUS,'row')],['「インストール」を押す','<span>キャンセル</span>'+hit('インストール')]];
+    ft='2は「アプリをインストール」、3は「追加」と出ることもあります。同じように押してください。';
   }
-  show('steps','<h1 id="h">ホーム画面に追加するやり方</h1>'+note+li(a)+'<button class="no" onclick="later()">とじる</button>');
-  if(SAFARI&&!IPAD){$('ar').hidden=false;$('ar').style.cssText=VER>=26?'right:22px':'left:50%;margin-left:-20px'}
-  clearTimeout(wt);wt=setTimeout(function(){var q=$('wait');if(q)q.textContent='下のとおりに押すと入ります。'},40000);
+  if(INAPP&&mine)top='<div class="ln">いまはLINEの中で開いています。<br><b>先に、このボタンを押してください。</b><button class="go" onclick="add()">'+(ip?'Safari':'Chrome')+'で開く</button></div>';
+  else if(ev&&AND&&!ip)top='<button class="go" onclick="add()">ここを押して追加する</button><p class="ft">うまくいかないときは、次の順に押してください。</p>';
+  var y=$('c').scrollTop;
+  show('guide','<button class="x" onclick="later()" aria-label="とじる">×</button><h1 id="h">ホーム画面に追加する</h1><p class="merit">次から、アイコンを押すだけで開けます</p>'
+    +'<div class="tb"><button class="'+(ip?'on':'')+'" aria-pressed="'+ip+'" onclick="guide(\'i\')">iPhone<small>Safari（サファリ）</small></button><button class="'+(ip?'':'on')+'" aria-pressed="'+!ip+'" onclick="guide(\'a\')">Android<small>Chrome（クローム）</small></button></div>'
+    +top+li(a)+'<p class="ft">'+ft+'</p><button class="no" onclick="later()">とじて、元の画面にもどる</button>');
+  $('c').scrollTop=k?0:y;
 }
 
 function done(){show('done',ICON+'<h1 id="h">ホーム画面に置けました</h1><p>次からは、「コスメNEWS」のアイコンから開いてください。合言葉は、アイコンから開いたあとに1回入れてください。</p><button class="go" onclick="close_()">とじる</button>')}
@@ -101,7 +128,7 @@ function done(){show('done',ICON+'<h1 id="h">ホーム画面に置けました</
 (function(){
   if(APP)return;
   var f=/[?&]add=1/.test(location.search),n=0;try{n=+localStorage.getItem('wcn_later')||0}catch(e){}
-  if(f||((IOS||AND)&&Date.now()-n>7*864e5))ask();
+  if(f)guide();else if((IOS||AND)&&Date.now()-n>7*864e5)ask();
 })();
 </script>
 </body>
